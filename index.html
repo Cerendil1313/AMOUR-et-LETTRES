@@ -64,6 +64,10 @@ p{margin:0}
 .corner{display:flex;align-items:center;gap:6px}
 .icb{width:36px;height:36px;border-radius:50%;border:1px solid rgba(217,178,95,.5);background:rgba(24,8,16,.7);display:grid;place-items:center;color:var(--gold-hi);padding:0;flex:none}
 .icb svg{width:19px;height:19px}
+.ver{font-family:var(--f-ui,inherit);font-size:13px;font-weight:400;letter-spacing:.02em;opacity:.4;margin-left:6px;white-space:nowrap;color:var(--gold-hi)}
+.brand .ver{flex:none}
+body.home .brand .ver{visibility:hidden}
+@media (max-width:440px){.top .brand .ver{display:none}.top .corner{gap:4px}.top .icb{width:32px;height:32px}.top .icb svg{width:17px;height:17px}.brand span{flex:1 1 auto;min-width:4.5em}}
 .net{width:9px;height:9px;border-radius:50%;background:#5a4a3a;flex:none;box-shadow:0 0 0 2px rgba(0,0,0,.4)}
 .net.on{background:#62d6a0;box-shadow:0 0 8px #62d6a0}
 .drop{position:relative}
@@ -455,9 +459,8 @@ body.busy .slip{visibility:hidden}
 <canvas id="amb" aria-hidden="true"></canvas>
 <div class="app" id="app">
   <header class="top">
-    <div class="brand"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#seal"/><use href="#emb" x="24" y="24" width="52" height="52"/></svg><span>Amour &amp; Lettres</span></div>
+    <div class="brand"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#seal"/><use href="#emb" x="24" y="24" width="52" height="52"/></svg><span>Amour &amp; Lettres</span><small class="ver">bêta</small></div>
     <div class="corner">
-      <button id="snd" class="icb" type="button" aria-pressed="true" aria-label="Couper le son" title="Son activé"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-snd"/></svg></button>
       <details class="drop" id="dRules"><summary>Règles</summary>
         <div class="dropbox letter">
           <ul class="rl">
@@ -480,6 +483,8 @@ body.busy .slip{visibility:hidden}
         <div class="dropbox letter"><ul class="log" id="log"><li><span>Rien pour l'instant.</span></li></ul></div>
       </details>
       <span id="net" class="net" role="status" aria-label="Connexion…" title="Connexion…"></span>
+      <button id="snd" class="icb" type="button" aria-pressed="true" aria-label="Couper le son" title="Son activé"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-snd"/></svg></button>
+      <button class="icb fs-btn" type="button" aria-label="Plein écran"><svg class="fs-o" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg><svg class="fs-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg></button>
     </div>
   </header>
 
@@ -1248,7 +1253,7 @@ function render(){
 
   if(fatal){setHTML(head,`<section class="letter${screenKey('fatal')}"><div class="kick">Table indisponible</div><h2>${esc(fatal)}</h2><div class="row"><button class="btn small" data-act="home">Retour à l'accueil</button></div></section>`);setHTML(board,'');return}
   if(mode==='home'){
-    setHTML(head,`<section class="hero${screenKey('home')}"><div class="envwrap">${useSvg('env','0 0 200 150')}</div><h1 class="title">Amour &amp; Lettres</h1><p class="tagline">Une lettre, une princesse, et toute la cour contre toi.</p><p class="sub">2 à 6 joueurs · chacun sur son téléphone · bots en renfort</p></section>`);
+    setHTML(head,`<section class="hero${screenKey('home')}"><div class="envwrap">${useSvg('env','0 0 200 150')}</div><h1 class="title">Amour &amp; Lettres<small class="ver">bêta</small></h1><p class="tagline">Une lettre, une princesse, et toute la cour contre toi.</p><p class="sub">2 à 6 joueurs · chacun sur son téléphone · bots en renfort</p></section>`);
     setHTML(board,'');return;
   }
   if(!D){
@@ -1901,62 +1906,70 @@ function boot(){
 }
 boot();
 </script>
-<!-- Plein écran : bouton en haut à droite, touche F5 sur PC -->
-<button id="fsBtn" type="button" aria-label="Plein écran" title="Plein écran (F5)">⛶</button>
+<!-- Boutons communs : plein écran (F11 sur PC) et son -->
 <style>
-#fsBtn{position:fixed;top:10px;right:10px;z-index:9999;
-  font-size:22px;line-height:1;padding:6px 10px;border:none;border-radius:8px;
-  background:rgba(0,0,0,.5);color:#fff;cursor:pointer}
-#fsBtn:hover{background:rgba(0,0,0,.7)}
+html.no-fs .fs-btn{display:none!important}
+html:not(.is-fs) .fs-btn .fs-x,html.is-fs .fs-btn .fs-o{display:none}
+html.snd-off .snd-btn .snd-o,html:not(.snd-off) .snd-btn .snd-x{display:none}
 </style>
 <script>
 (function () {
-  var btn = document.getElementById('fsBtn');
   var root = document.documentElement;
   var req = root.requestFullscreen || root.webkitRequestFullscreen;
-  // Bouton caché si le navigateur ne gère pas le plein écran (iPhone) ou si le jeu est lancé depuis l'écran d'accueil
-  if (!req || matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches) {
-    btn.style.display = 'none';
-  }
+  // Plein écran indisponible (iPhone) ou jeu lancé depuis l'écran d'accueil : bouton caché
+  if (!req || matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches) root.classList.add('no-fs');
+  function isFs() { return !!(document.fullscreenElement || document.webkitFullscreenElement); }
   function toggle() {
     if (!req) return;
-    if (document.fullscreenElement || document.webkitFullscreenElement) {
-      (document.exitFullscreen || document.webkitExitFullscreen).call(document);
-    } else {
-      var p = req.call(root);
-      if (p && p.catch) p.catch(function () {});
-    }
+    if (isFs()) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+    else { var p = req.call(root); if (p && p.catch) p.catch(function () {}); }
   }
-  // Si un élément du jeu occupe déjà le coin, le bouton se place juste en dessous
-  function place() {
-    if (btn.style.display === 'none') return;
-    btn.style.top = '10px';
-    var r = btn.getBoundingClientRect(), vw = innerWidth, vh = innerHeight, low = 0;
-    [[r.left + 3, r.top + 3], [r.right - 3, r.top + 3], [r.left + 3, r.bottom - 3],
-     [r.right - 3, r.bottom - 3], [(r.left + r.right) / 2, (r.top + r.bottom) / 2]].forEach(function (pt) {
-      document.elementsFromPoint(pt[0], pt[1]).forEach(function (el) {
-        if (el === btn || el === document.body || el === document.documentElement || el.tagName === 'CANVAS') return;
-        var b = el.getBoundingClientRect(), cs = getComputedStyle(el);
-        if (b.width * b.height > vw * vh * 0.3 || b.height > vh / 4 || cs.visibility === 'hidden' || +cs.opacity === 0) return;
-        if (!el.textContent.trim() && !el.querySelector('svg,img') && el.tagName !== 'svg' && el.tagName !== 'IMG' && cs.backgroundColor === 'rgba(0, 0, 0, 0)') return;
-        if (b.bottom > low) low = b.bottom;
-      });
+  function sync() {
+    var on = isFs();
+    root.classList.toggle('is-fs', on);
+    document.querySelectorAll('.fs-btn').forEach(function (b) {
+      b.setAttribute('aria-label', on ? 'Quitter le plein écran' : 'Plein écran');
+      b.title = on ? 'Quitter le plein écran (F11)' : 'Plein écran (F11)';
     });
-    if (low && low < vh / 4) btn.style.top = Math.ceil(low) + 6 + 'px';
   }
-  addEventListener('load', place);
-  addEventListener('resize', place);
-  setInterval(place, 1500);
-  place();
-  btn.addEventListener('click', function (e) { e.stopPropagation(); toggle(); btn.blur(); });
-  // Sur PC : F5 bascule le plein écran (Ctrl+R recharge toujours la page)
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('.fs-btn');
+    if (!b) return;
+    e.preventDefault(); e.stopPropagation(); toggle(); b.blur();
+  }, true);
+  document.addEventListener('fullscreenchange', sync);
+  document.addEventListener('webkitfullscreenchange', sync);
+  // Sur PC : F11 passe le jeu en plein écran (et en sort)
   window.addEventListener('keydown', function (e) {
-    if (e.key === 'F5' && !e.ctrlKey && !e.metaKey && !e.shiftKey && !e.altKey) {
-      e.preventDefault();
-      e.stopPropagation();
-      toggle();
+    if (e.key === 'F11' && req && !e.ctrlKey && !e.metaKey && !e.altKey && !e.shiftKey) {
+      e.preventDefault(); e.stopPropagation(); toggle();
     }
   }, true);
+  sync();
+
+  // Bouton son « simple » (jeux qui n'ont pas encore de sons) : réglage mémorisé dans le navigateur
+  var KEY = 'jeux-son';
+  function sndOn() { try { return localStorage.getItem(KEY) !== 'off'; } catch (e) { return true; } }
+  function sndSync() {
+    var btns = document.querySelectorAll('.snd-btn[data-kit]');
+    if (!btns.length) return;
+    var on = sndOn();
+    root.classList.toggle('snd-off', !on);
+    window.JEU_SON = on;
+    btns.forEach(function (b) {
+      b.setAttribute('aria-pressed', String(on));
+      b.setAttribute('aria-label', on ? 'Couper le son' : 'Activer le son');
+      b.title = on ? 'Son activé' : 'Son coupé';
+    });
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('.snd-btn[data-kit]');
+    if (!b) return;
+    e.preventDefault(); e.stopPropagation();
+    try { localStorage.setItem(KEY, sndOn() ? 'off' : 'on'); } catch (err) {}
+    sndSync(); b.blur();
+  }, true);
+  sndSync();
 })();
 </script>
 </body>
